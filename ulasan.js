@@ -1,12 +1,17 @@
-﻿function addReview() {
-  const text = document.getElementById("reviewText").value.trim();
+function addReview() {
+  const input = document.getElementById("reviewText");
+  const text = input.value.trim();
   if (!text) return;
-  document.getElementById("ulasanList").insertAdjacentHTML("afterbegin", `
-    <div class="flow-card" style="margin-bottom:10px;">
-      <strong>Budi Santoso</strong> • ⭐⭐⭐⭐⭐
-      <p style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">${text}</p>
-    </div>
-  `);
-  document.getElementById("reviewText").value = "";
+
+  const review = document.createElement("div");
+  review.className = "review-card";
+  const author = document.createElement("strong");
+  author.textContent = "Budi Santoso";
+  const rating = document.createTextNode(" • ⭐⭐⭐⭐⭐");
+  const comment = document.createElement("p");
+  comment.textContent = text;
+  review.append(author, rating, comment);
+  document.getElementById("ulasanList").prepend(review);
+  input.value = "";
   showToast("Ulasan berhasil ditambahkan!");
 }

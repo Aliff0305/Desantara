@@ -130,17 +130,27 @@ function formatRupiah(num) {
   return "Rp " + num.toLocaleString("id-ID");
 }
 
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+}
+
 // TEMPLATE KARTU PRODUK
 function createProductCardHTML(product) {
   return `
     <article class="product-card">
       <div class="product-thumb" onclick="openProductDetail(${product.id})">
-        <img src="${product.image}" alt="${product.name}" loading="lazy" />
-        <span class="loc-badge">📍 ${product.location}</span>
+        <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy" />
+        <span class="loc-badge">📍 ${escapeHTML(product.location)}</span>
       </div>
       <div class="product-body">
-        <span class="seller-name">${product.seller}</span>
-        <h3 class="product-title" onclick="openProductDetail(${product.id})">${product.name}</h3>
+        <span class="seller-name">${escapeHTML(product.seller)}</span>
+        <h3 class="product-title" onclick="openProductDetail(${product.id})">${escapeHTML(product.name)}</h3>
         <div class="product-rating">
           <span>★ ${product.rating.toFixed(1)}</span> (${product.reviews} ulasan)
         </div>
@@ -158,15 +168,24 @@ function createProductCardHTML(product) {
 
 // NAVIGASI HALAMAN (BERANDA <-> KATALOG)
 function switchPage(pageName) {
+  const page = document.getElementById(`page-${pageName}`);
+  if (!page) {
+    showToast("Halaman yang dipilih tidak tersedia.");
+    return;
+  }
+
   document
     .querySelectorAll(".page")
     .forEach((el) => el.classList.remove("active"));
-  document.getElementById(`page-${pageName}`).classList.add("active");
+  page.classList.add("active");
 
   document.querySelectorAll(".nav-link").forEach((link) => {
     link.classList.toggle("active", link.dataset.page === pageName);
   });
 
+  if (pageName === "keranjang") renderKeranjangPage();
+  if (pageName === "checkout") renderCheckoutPage();
+  if (pageName === "seller-katalog") renderSellerCatalog();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -293,6 +312,7 @@ function updateCartUI() {
     formatRupiah(totalPrice);
 
   const container = document.getElementById("cartItemsContainer");
+  if (typeof renderKeranjangPage === "function") renderKeranjangPage();
   if (cart.length === 0) {
     container.innerHTML = `<p style="text-align:center; color:#6b7280; margin-top:40px;">Keranjang belanja masih kosong.</p>`;
     return;
@@ -320,6 +340,10 @@ function updateCartUI() {
 
 function addToCart(productId) {
   const product = PRODUCTS.find((p) => p.id === productId);
+  if (!product) {
+    showToast("Produk tidak ditemukan.");
+    return;
+  }
   const existing = cart.find((item) => item.id === productId);
   if (existing) {
     existing.qty += 1;
@@ -348,22 +372,46 @@ function checkoutCart() {
     showToast("Keranjang masih kosong!");
     return;
   }
-  cart = [];
-  updateCartUI();
   toggleCart(false);
-  showToast("Pesanan berhasil dibuat! Mitra UMKM akan segera memproses.");
+  goToCheckoutPage();
 }
 
 // MODAL DETAIL & MENU TAMBAHAN
 function openProductDetail(productId) {
   const p = PRODUCTS.find((item) => item.id === productId);
+  if (!p) {
+    showToast("Produk tidak ditemukan.");
+    return;
+  }
+  const hasLegalDetails = p.id === 1;
+  const legalDetails = hasLegalDetails
+    ? `<ul class="detail-list">
+        <li><strong>Berat Bersih:</strong> 250 gram</li>
+        <li><strong>Izin Edar (P-IRT):</strong> P-IRT 2153515010123-26</li>
+        <li><strong>Sertifikasi Halal:</strong> ID35110000123450123</li>
+        <li><strong>Masa Simpan:</strong> 3 bulan di wadah tertutup</li>
+      </ul>`
+    : `<p>Informasi spesifikasi dan legalitas belum dicantumkan oleh penjual.</p>`;
   document.getElementById("modalTitle").textContent = p.name;
   document.getElementById("modalBody").innerHTML = `
-    <img src="${p.image}" alt="${p.name}" style="width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:14px;" />
-    <p style="margin-bottom:10px;"><strong>Mitra UMKM:</strong> ${p.seller} (${p.location})</p>
-    <p style="margin-bottom:10px;"><strong>Kategori:</strong> ${p.category} • <strong>Jenis:</strong> ${p.type}</p>
-    <p style="margin-bottom:14px;">${p.desc}</p>
-    <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid #e5e7eb;">
+    <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" class="detail-image" />
+    <p class="detail-meta"><strong>Mitra UMKM:</strong> ${escapeHTML(p.seller)} (${escapeHTML(p.location)})</p>
+    <p class="detail-meta"><strong>Kategori:</strong> ${escapeHTML(p.category)} • <strong>Jenis:</strong> ${escapeHTML(p.type)}</p>
+    <div class="detail-panel">
+      <h4>Deskripsi &amp; Keunggulan</h4>
+      <p>${escapeHTML(p.desc)}</p>
+      ${hasLegalDetails ? "<p class='detail-benefit'><strong>Keunggulan:</strong> Sumber energi karbohidrat alami, bebas MSG sintetis, dan digoreng menggunakan minyak nabati berkualitas.</p>" : ""}
+    </div>
+    <div class="detail-panel">
+      <h4>Spesifikasi &amp; Legalitas</h4>
+      ${legalDetails}
+    </div>
+    <div class="detail-panel">
+      <h4>Lokasi UMKM</h4>
+      <p>${escapeHTML(p.location)} • Jl. Raya Kebonagung No. 14, Sukodono, Sidoarjo</p>
+      <a class="link-arrow" href="https://maps.google.com/?q=-7.4062,112.6718" target="_blank" rel="noreferrer">Buka peta lokasi ↗</a>
+    </div>
+    <div class="detail-product-footer">
       <strong style="font-size:1.15rem; color:#111827;">${formatRupiah(p.price)}</strong>
       <button type="button" class="btn-primary" onclick="addToCart(${p.id}); closeInfoModal();">+ Tambah ke Keranjang</button>
     </div>
@@ -380,7 +428,10 @@ function openInfoModal(type) {
     bodyEl.innerHTML = `<p><strong>Camilan & Kerajinan Bu Siti</strong> merupakan sentra UMKM unggulan di Desa Kebonagung, Kecamatan Sukodono, Kabupaten Sidoarjo yang memproduksi aneka camilan tradisional serta kerajinan anyaman pandan.</p>`;
   } else if (type === "lacak") {
     titleEl.textContent = "Lacak Pesanan";
-    bodyEl.innerHTML = `<p>Status Pesanan Terakhir (<strong>#PD-2026081</strong>): <span style="color:#15653a; font-weight:700;">Sedang Dikemas oleh Camilan & Kerajinan Bu Siti</span>.</p>`;
+    const orderStatus = typeof latestOrder !== "undefined" && latestOrder
+      ? `Pesanan Terakhir (<strong>#${escapeHTML(latestOrder.id)}</strong>): <span class="text-green">${escapeHTML(latestOrder.status)}</span>.`
+      : `Status Pesanan Terakhir (<strong>#PD-2026081</strong>): <span class="text-green">Sedang Dikemas oleh Camilan & Kerajinan Bu Siti</span>.`;
+    bodyEl.innerHTML = `<p>${orderStatus}</p>`;
   } else if (type === "tentang") {
     titleEl.textContent = "Tentang Desa Kebonagung";
     bodyEl.innerHTML = `<p>Desa Kebonagung terletak di Kecamatan Sukodono, Kabupaten Sidoarjo, Jawa Timur, dengan potensi utama di sektor olahan pangan rumahan dan kriya anyaman lokal.</p>`;
@@ -405,9 +456,116 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
+function updateCatalogCategoryCounts() {
+  const foodCount = PRODUCTS.filter((product) => product.category === "Olahan Pangan & Camilan").length;
+  const craftCount = PRODUCTS.filter((product) => product.category === "Kriya & Kerajinan Tangan").length;
+  document.getElementById("categoryAllCount").textContent = PRODUCTS.length;
+  document.getElementById("categoryFoodCount").textContent = foodCount;
+  document.getElementById("categoryCraftCount").textContent = craftCount;
+  document.getElementById("homeFoodCount").textContent = `${foodCount} Produk Tersedia`;
+  document.getElementById("homeCraftCount").textContent = `${craftCount} Produk Tersedia`;
+  document.getElementById("spotlightProductCount").textContent = PRODUCTS.length;
+  document.getElementById("storeProductCount").textContent = PRODUCTS.length;
+}
+
+function renderSellerCatalog() {
+  const container = document.getElementById("sellerCatalogList");
+  if (!container) return;
+  container.innerHTML = PRODUCTS.map((product) => `
+    <div class="seller-product-item">
+      <img src="${escapeHTML(product.image)}" alt="" />
+      <div class="seller-product-info">
+        <h4>${escapeHTML(product.name)}</h4>
+        <p>${escapeHTML(product.category)} • ${escapeHTML(product.type)} • Terjual: ${product.sold}</p>
+      </div>
+      <strong>${formatRupiah(product.price)}</strong>
+    </div>
+  `).join("");
+}
+
+function openAddProductForm() {
+  document.getElementById("modalTitle").textContent = "Tambah Produk";
+  document.getElementById("modalBody").innerHTML = `
+    <form class="checkout-form" onsubmit="saveNewProduct(event)">
+      <div class="form-group">
+        <label for="newProductName">Nama Produk</label>
+        <input id="newProductName" type="text" required maxlength="100" />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="newProductCategory">Kategori</label>
+          <select id="newProductCategory">
+            <option>Olahan Pangan &amp; Camilan</option>
+            <option>Kriya &amp; Kerajinan Tangan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newProductType">Jenis Produk</label>
+          <select id="newProductType">
+            <option>Organik</option>
+            <option>Handmade</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="newProductPrice">Harga (Rp)</label>
+        <input id="newProductPrice" type="number" min="1" step="1" required />
+      </div>
+      <div class="form-group">
+        <label for="newProductDescription">Deskripsi</label>
+        <textarea id="newProductDescription" rows="3" required maxlength="500"></textarea>
+      </div>
+      <button type="submit" class="btn-primary full-width">Simpan Produk</button>
+    </form>
+  `;
+  document.getElementById("infoModal").classList.add("open");
+}
+
+function saveNewProduct(event) {
+  event.preventDefault();
+  const name = document.getElementById("newProductName").value.trim();
+  const price = Number(document.getElementById("newProductPrice").value);
+  const description = document.getElementById("newProductDescription").value.trim();
+  if (!name || !description || !Number.isSafeInteger(price) || price <= 0) {
+    showToast("Lengkapi nama, deskripsi, dan harga produk dengan benar.");
+    return;
+  }
+
+  PRODUCTS.push({
+    id: Math.max(...PRODUCTS.map((product) => product.id)) + 1,
+    name,
+    seller: "Camilan & Kerajinan Bu Siti",
+    location: "Desa Kebonagung, Sidoarjo",
+    category: document.getElementById("newProductCategory").value,
+    type: document.getElementById("newProductType").value,
+    price,
+    rating: 0,
+    reviews: 0,
+    sold: 0,
+    image: PRODUCTS[0].image,
+    desc: description,
+  });
+  renderSellerCatalog();
+  renderHomeProducts();
+  applyCatalogFilters();
+  updateCatalogCategoryCounts();
+  closeInfoModal();
+  showToast("Produk berhasil ditambahkan ke katalog.");
+}
+
+function processSellerOrder() {
+  document.getElementById("sellerOrderState").textContent = "Status: Sedang diproses";
+  document.getElementById("sellerOrderStatus").textContent = "0 Perlu Diproses";
+  const button = document.getElementById("processOrderButton");
+  button.disabled = true;
+  button.textContent = "Sedang Diproses";
+  showToast("Pesanan #DS-202601 sedang diproses.");
+}
+
 // INISIALISASI AWAL
 document.addEventListener("DOMContentLoaded", () => {
   renderHomeProducts();
   applyCatalogFilters();
   updateCartUI();
+  updateCatalogCategoryCounts();
 });
