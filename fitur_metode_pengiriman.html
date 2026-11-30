@@ -1,0 +1,37 @@
+﻿<main id="page-pengiriman" class="page">
+  <section class="section">
+    <div class="container">
+      <div class="flow-layout">
+        <div class="flow-main">
+          <div class="flow-card">
+            <div class="flow-card-header"><h2>Pilih Metode Pengiriman</h2></div>
+            <div class="option-list" id="shippingOptionsList">
+              <label class="option-card selected" onclick="selectShipping('kurir_desa', 'Kurir Komunitas Desa', 5000, this)">
+                <input type="radio" name="shippingMethod" checked />
+                <div class="option-icon">🛵</div>
+                <div class="option-info"><strong>Kurir Komunitas Desa</strong><p>Same Day area Sidoarjo.</p></div>
+                <div class="option-price">Rp 5.000</div>
+              </label>
+              <label class="option-card" onclick="selectShipping('ambil_toko', 'Ambil Sendiri di Toko', 0, this)">
+                <input type="radio" name="shippingMethod" />
+                <div class="option-icon">🏪</div>
+                <div class="option-info"><strong>Ambil Sendiri di Toko</strong><p>Desa Kebonagung.</p></div>
+                <div class="option-price free">Gratis</div>
+              </label>
+            </div>
+          </div>
+        </div>
+        <aside class="flow-sidebar">
+          <div class="flow-card summary-card">
+            <h3>Ringkasan Pengiriman</h3>
+            <div class="summary-row"><span>Subtotal</span><strong id="shippingSubtotal">Rp 0</strong></div>
+            <div class="summary-row"><span>Kurir: <span id="selectedShippingName">Kurir Komunitas Desa</span></span><strong id="selectedShippingCost">Rp 5.000</strong></div>
+            <div class="summary-divider"></div>
+            <div class="summary-row total"><span>Total Bayar</span><strong id="shippingTotal">Rp 0</strong></div>
+            <button type="button" class="btn-primary full-width" onclick="goToPaymentPage()">Lanjut ke Metode Bayar →</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>

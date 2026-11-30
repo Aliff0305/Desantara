@@ -1,0 +1,42 @@
+﻿<main id="page-checkout" class="page">
+  <section class="section">
+    <div class="container">
+      <div class="flow-layout">
+        <div class="flow-main">
+          <div class="flow-card">
+            <div class="flow-card-header"><h2>Alamat &amp; Data Penerima</h2></div>
+            <form id="checkoutForm" class="checkout-form" onsubmit="event.preventDefault(); goToShippingPage();">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="coName">Nama Lengkap</label>
+                  <input type="text" id="coName" value="Budi Santoso" required />
+                </div>
+                <div class="form-group">
+                  <label for="coPhone">No. WhatsApp</label>
+                  <input type="tel" id="coPhone" value="081234567890" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="coAddress">Alamat Lengkap</label>
+                <textarea id="coAddress" rows="3" required>Jl. Raya Kebonagung No. 14, Sukodono, Sidoarjo</textarea>
+              </div>
+            </form>
+          </div>
+          <div class="flow-card" style="margin-top:20px;">
+            <div class="flow-card-header"><h3>Produk yang Dipesan</h3></div>
+            <div id="checkoutItemsList"></div>
+          </div>
+        </div>
+        <aside class="flow-sidebar">
+          <div class="flow-card summary-card">
+            <h3>Ringkasan Pesanan</h3>
+            <div class="summary-row"><span>Subtotal Produk</span><strong id="checkoutSubtotal">Rp 0</strong></div>
+            <div class="summary-divider"></div>
+            <div class="summary-row total"><span>Total Sementara</span><strong id="checkoutTotal">Rp 0</strong></div>
+            <button type="button" class="btn-primary full-width" onclick="goToShippingPage()">Pilih Metode Pengiriman →</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
