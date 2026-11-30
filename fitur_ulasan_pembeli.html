@@ -1,0 +1,20 @@
+﻿<section id="section-ulasan" class="section">
+  <div class="container">
+    <div class="flow-card">
+      <div class="flow-card-header"><h2>Ulasan Pembeli</h2><span class="flow-badge">4.9 / 5.0</span></div>
+      <div id="ulasanList">
+        <div class="flow-card" style="margin-bottom:10px;">
+          <strong>Siti Aminah</strong> • ⭐⭐⭐⭐⭐
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">Keripiknya renyah banget dan tidak berminyak.</p>
+        </div>
+      </div>
+      <form class="checkout-form" style="margin-top:16px;" onsubmit="event.preventDefault(); addReview();">
+        <div class="form-group">
+          <label for="reviewText">Tulis Ulasan Anda</label>
+          <input type="text" id="reviewText" placeholder="Bagikan pengalaman belanja Anda..." required />
+        </div>
+        <button type="submit" class="btn-primary">Kirim Ulasan</button>
+      </form>
+    </div>
+  </div>
+</section>
